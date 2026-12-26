@@ -49,7 +49,7 @@ export function OrderSplit() {
           <path
             key={store}
             data-on={order.subOrders.some((s) => s.store === store) || undefined}
-            d={`M150 0C150 70 ${150 + i * 300} 40 ${150 + i * 300} 110`}
+            d={`M1 0C1 70 ${1 + i * 300} 40 ${1 + i * 300} 110`}
           />
         ))}
       </svg>

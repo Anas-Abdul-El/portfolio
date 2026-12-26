@@ -2,10 +2,15 @@
   padding: 30vh var(--gutter) 45vh;
 }
 .text {
-  margin: clamp(3rem, 12vh, 8rem) 0 0 auto;
+  margin-top: clamp(3rem, 12vh, 8rem);
   max-width: var(--measure);
   display: grid;
   gap: 1.5rem;
+}
+@media (max-width: 900px) {
+  .section {
+    background: linear-gradient(transparent, rgb(18 23 26 / 0.72) 12rem calc(100% - 12rem), transparent);
+  }
 }
 .lead {
   font-size: clamp(1.25rem, 1.8vw, 1.625rem);

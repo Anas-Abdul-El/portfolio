@@ -6,7 +6,7 @@ import styles from "./Contact.module.css";
 export function Contact() {
   return (
     <section id="contact" className={styles.section} data-shot="contact" aria-labelledby="contact-title">
-      <OpeningTitle id="contact-title" lines={["Let’s talk", "about yours"]} />
+      <OpeningTitle id="contact-title" lines={["Tell me what", "you’re building"]} />
       <p className={styles.text}>
         I’m open to remote software engineering roles, and happy to talk through anything you’ve read here.
       </p>

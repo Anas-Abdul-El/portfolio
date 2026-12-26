@@ -65,6 +65,9 @@
     --w: 100;
     font-size: 13vw;
   }
+  .hero {
+    background: linear-gradient(transparent 42%, rgb(171 181 177 / 0.82) 62%);
+  }
   .threshold {
     height: 110svh;
   }

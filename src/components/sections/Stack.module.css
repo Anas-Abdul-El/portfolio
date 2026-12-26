@@ -1,5 +1,6 @@
 .section {
   padding: 22vh var(--gutter) 18vh;
+  background: linear-gradient(transparent, rgb(18 23 26 / 0.6) 12rem calc(100% - 12rem), transparent);
 }
 .filter {
   margin: 2rem 0 clamp(3rem, 9vh, 6rem);

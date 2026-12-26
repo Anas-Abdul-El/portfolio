@@ -113,7 +113,7 @@ float march(vec3 ro, vec3 rd, float far, int steps) {
   far = min(far, ground);
   for (int i = 0; i < steps; i++) {
     float d = map(ro + rd * t);
-    if (d < 0.0015 * t + 0.001) return t;
+    if (d < 0.0004 * t + 0.001) return t;
     t += d * 0.96;
     if (t > far) break;
   }
@@ -199,7 +199,7 @@ vec3 applyFog(vec3 col, vec3 ro, vec3 rd, float t, bool reached) {
       col += TUNGSTEN * blade(ro, rd, t) * 0.16;
       t = tEnter;
     }
-    float density = mix(0.09, 0.0062, uIntro);
+    float density = mix(0.09, 0.0042, uIntro);
     float ground = exp(-max((ro + rd * t).y, 0.0) * 0.16);
     float f = 1.0 - exp(-t * density * (1.0 + 1.9 * ground));
     if (!reached && !through) f = 1.0;
@@ -214,7 +214,7 @@ vec3 applyFog(vec3 col, vec3 ro, vec3 rd, float t, bool reached) {
 
 vec3 trace(vec3 ro, vec3 rd) {
   float far = 120.0;
-  float t = march(ro, rd, far, 84);
+  float t = march(ro, rd, far, 96);
   bool reached = t < far - 0.001;
   vec3 p = ro + rd * t;
   bool inside = p.z > 0.0 && p.z < HALL && abs(p.x) < 9.0;

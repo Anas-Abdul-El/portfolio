@@ -52,7 +52,7 @@ export function TranscriptDetector() {
         <span className={styles.mark} style={{ left: `${position(THRESHOLD)}%` }} />
       </div>
       <p className={styles.result} role="status">
-        <strong>{total} {Math.abs(total) === 1 ? "point" : "points"}.</strong>{" "}
+        <strong>{total < 0 ? `−${-total}` : total} {Math.abs(total) === 1 ? "point" : "points"}.</strong>{" "}
         {onTranscript ? "This is the transcript, so the page is captured." : `Not a transcript yet. It takes ${THRESHOLD}.`}
       </p>
 

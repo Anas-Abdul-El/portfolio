@@ -2,8 +2,8 @@
   padding: 18vh var(--gutter) 20vh;
 }
 .list {
-  margin: clamp(3rem, 10vh, 6rem) 0 0 auto;
-  max-width: 52rem;
+  margin-top: clamp(3rem, 10vh, 6rem);
+  max-width: 46rem;
   display: grid;
   gap: 2.25rem;
 }
@@ -22,6 +22,11 @@
 }
 .exit {
   height: 160svh;
+}
+@media (max-width: 900px) {
+  .section {
+    background: linear-gradient(transparent, rgb(18 23 26 / 0.72) 12rem calc(100% - 12rem), transparent);
+  }
 }
 @media (max-width: 700px) {
   .list > div {

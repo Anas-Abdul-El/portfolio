@@ -21,19 +21,20 @@
 .gate {
   width: 100%;
   margin: 1.5rem 0 1rem;
+  overflow: hidden;
   fill: none;
-  stroke: var(--light);
 }
-.gate circle {
-  opacity: 0.55;
-}
-.shutter {
+/* The slab from the opening scene, seen from the side. Refusing an address closes the slit. */
+.upper,
+.lower {
   fill: var(--light);
-  stroke: none;
-  opacity: 0;
-  transform-origin: 300px 85px;
-  transform: scale(0.2);
-  transition: opacity 250ms, transform 450ms var(--ease);
+  transition: transform 450ms var(--ease);
+}
+.gate[data-verdict="blocked"] .upper {
+  transform: translateY(13px);
+}
+.gate[data-verdict="blocked"] .lower {
+  transform: translateY(-13px);
 }
 .before,
 .after {
@@ -41,16 +42,12 @@
   stroke-width: 3;
 }
 .after {
-  stroke-dasharray: 360;
-  stroke-dashoffset: 360;
+  stroke-dasharray: 330;
+  stroke-dashoffset: 330;
   transition: stroke-dashoffset 600ms var(--ease);
 }
 .gate[data-verdict="allowed"] .after {
   stroke-dashoffset: 0;
-}
-.gate[data-verdict="blocked"] .shutter {
-  opacity: 0.9;
-  transform: none;
 }
 .gate[data-verdict="invalid"] .before {
   opacity: 0.25;

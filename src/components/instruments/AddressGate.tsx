@@ -31,11 +31,10 @@ export function AddressGate() {
       />
 
       <svg className={styles.gate} data-verdict={verdict.kind} viewBox="0 0 600 170" aria-hidden="true">
-        <circle cx="300" cy="85" r="74" />
-        <circle cx="300" cy="85" r="58" />
-        <path className={styles.shutter} d="M300 27a58 58 0 0 1 0 116a58 58 0 0 1 0-116" />
-        <path className={styles.before} d="M0 85H240" />
-        <path className={styles.after} d="M240 85H600" />
+        <path className={styles.before} d="M0 85H270" />
+        <path className={styles.after} d="M270 85H600" />
+        <rect className={styles.upper} x="270" y="-14" width="44" height="86" />
+        <rect className={styles.lower} x="270" y="98" width="44" height="86" />
       </svg>
 
       <p id="address-result" className={styles.result} role="status">

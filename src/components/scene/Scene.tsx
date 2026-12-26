@@ -49,7 +49,6 @@ export function Scene() {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const small = window.matchMedia("(max-width: 700px)").matches;
 
@@ -100,7 +99,6 @@ export function Scene() {
       if (name !== shot) {
         shot = name;
         dirty = true;
-        root.dataset.tone = SHOTS[name].tone;
         if (useStills) setStill(name);
       }
       if (useStills || !renderer) return;

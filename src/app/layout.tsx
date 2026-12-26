@@ -39,7 +39,7 @@ const person = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-tone="light" className={`${display.variable} ${text.variable} ${code.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${code.variable}`}>
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
