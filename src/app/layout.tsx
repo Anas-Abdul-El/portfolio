@@ -41,6 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${text.variable} ${code.variable}`}>
       <body>
+        <noscript>
+          <style>{`[data-shot]:not([data-shot="hero"], [data-shot="contact"]) { background-color: #12171a }`}</style>
+        </noscript>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       </body>

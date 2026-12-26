@@ -99,7 +99,8 @@ export function Scene() {
       if (name !== shot) {
         shot = name;
         dirty = true;
-        if (useStills) setStill(name);
+        // Until the shader is ready, stills keep light text readable. The hero starts in plain fog.
+        if (useStills || (!renderer && name !== "hero")) setStill(name);
       }
       if (useStills || !renderer) return;
 
@@ -180,11 +181,11 @@ export function Scene() {
 
   return (
     <div className={styles.scene} aria-hidden="true">
-      <canvas ref={canvasRef} className={styles.canvas} />
       {still && (
         // Decorative, already sized and compressed; next/image adds nothing in a static export.
         <img key={still} src={`/stills/${still}.webp`} alt="" className={styles.still} />
       )}
+      <canvas ref={canvasRef} className={styles.canvas} />
     </div>
   );
 }

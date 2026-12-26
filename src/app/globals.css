@@ -33,7 +33,7 @@
 html {
   background: var(--stone);
   color: var(--paper);
-  font: 400 1.0625rem/1.6 var(--font-text), system-ui, sans-serif;
+  font: 400 clamp(1.0625rem, 0.9rem + 0.27vw, 1.25rem)/1.6 var(--font-text), system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scrollbar-color: #5d6866 var(--stone);
