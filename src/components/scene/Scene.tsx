@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { createRenderer, type HallRenderer } from "./renderer.ts";
 import { mixFrames, sample, SHOTS, type Frame, type ShotName } from "./shots.ts";
@@ -182,7 +180,7 @@ export function Scene() {
   return (
     <div className={styles.scene} aria-hidden="true">
       {still && (
-        // Decorative, already sized and compressed; next/image adds nothing in a static export.
+        // Decorative, already sized and compressed.
         <img key={still} src={`/stills/${still}.webp`} alt="" className={styles.still} />
       )}
       <canvas ref={canvasRef} className={styles.canvas} />

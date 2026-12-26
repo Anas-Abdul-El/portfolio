@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { cartFor, checkout, STEPS, type Scenario } from "@/lib/checkout";
 import styles from "./Checkout.module.css";

@@ -1,0 +1,9 @@
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+
+:root {
+  --font-display: "Anybody Variable";
+  --font-text: "Atkinson Hyperlegible Next Variable";
+  --font-code: "Atkinson Hyperlegible Mono Variable";
+}

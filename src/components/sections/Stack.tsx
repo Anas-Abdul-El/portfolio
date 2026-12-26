@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { OpeningTitle } from "@/components/ui/OpeningTitle";
 import { projects, type Project } from "@/content/projects";

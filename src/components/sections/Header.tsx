@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { site } from "@/content/site";
 import styles from "./Header.module.css";

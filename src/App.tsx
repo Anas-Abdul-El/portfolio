@@ -7,7 +7,7 @@ import { Interests } from "@/components/sections/Interests";
 import { Projects } from "@/components/sections/Projects";
 import { Stack } from "@/components/sections/Stack";
 
-export default function Page() {
+export function App() {
   return (
     <>
       <a className="skip" href="#content">Skip to content</a>

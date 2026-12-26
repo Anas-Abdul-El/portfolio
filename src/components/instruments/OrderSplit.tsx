@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { splitOrder, type Product } from "@/lib/order-split";
 import styles from "./OrderSplit.module.css";

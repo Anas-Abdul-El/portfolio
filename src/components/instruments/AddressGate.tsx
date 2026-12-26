@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { judgeAddress } from "@/lib/address-policy";
 import styles from "./AddressGate.module.css";

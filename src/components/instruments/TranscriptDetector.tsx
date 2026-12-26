@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { score, SIGNALS, THRESHOLD, type SignalId } from "@/lib/detector";
 import styles from "./TranscriptDetector.module.css";
