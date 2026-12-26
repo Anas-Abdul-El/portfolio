@@ -30,10 +30,8 @@ const BLOCKED_V6: readonly Range[] = [
   ["2002::", 16, "6to4 tunnel"],
 ];
 
-export type Verdict =
-  | { kind: "invalid" }
-  | { kind: "allowed"; reason: string }
-  | { kind: "blocked"; reason: string };
+type Judged = { kind: "allowed" | "blocked"; reason: string };
+export type Verdict = { kind: "invalid" } | Judged;
 
 function parseV4(ip: string): bigint | null {
   const parts = ip.split(".");
@@ -67,7 +65,7 @@ const inRange = (value: bigint, network: bigint, prefix: number, bits: number) =
 
 const formatV4 = (v: bigint) => [24n, 16n, 8n, 0n].map((s) => (v >> s) & 255n).join(".");
 
-function judgeV4(value: bigint): Verdict {
+function judgeV4(value: bigint): Judged {
   for (const [network, prefix, label] of BLOCKED_V4) {
     if (inRange(value, parseV4(network)!, prefix, 32))
       return { kind: "blocked", reason: `${network}/${prefix}, ${label}` };
@@ -89,7 +87,7 @@ export function judgeAddress(input: string): Verdict {
   if (top === 0xffffn || top === 0x64ff9bn << 64n) {
     const embedded = v6 & 0xffffffffn;
     const inner = judgeV4(embedded);
-    return { ...inner, reason: `Hides ${formatV4(embedded)}. ${"reason" in inner ? inner.reason : ""}` };
+    return { ...inner, reason: `Hides ${formatV4(embedded)}. ${inner.reason}` };
   }
 
   if (!inRange(v6, parseV6("2000::")!, 3, 128))

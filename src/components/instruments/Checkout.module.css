@@ -1,0 +1,140 @@
+.figure {
+  display: grid;
+  grid-template-columns: 4fr 5fr 3fr;
+  gap: 2.5rem clamp(1.5rem, 3vw, 3.5rem);
+  align-items: start;
+}
+.scenarios {
+  padding: 0;
+  border: 0;
+}
+.scenarios legend {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+.scenarios label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.scenarios input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--light);
+}
+.run {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1.4rem;
+  border: 0;
+  background: var(--light);
+  color: var(--grade);
+  font-weight: 600;
+  transition: background-color 200ms, opacity 200ms;
+}
+.run:hover {
+  background: var(--paper);
+}
+.run:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The bracket on the left is the transaction boundary. */
+.steps {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.steps::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.6rem;
+  border: 2px solid color-mix(in srgb, var(--light) 55%, transparent);
+  border-right: 0;
+  transition: border-color 300ms;
+}
+.steps[data-end="commit"]::before {
+  border-color: var(--light);
+}
+.steps[data-end="rollback"]::before {
+  border-color: #f0977c;
+}
+.steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  transition: opacity 300ms, color 300ms, transform 400ms var(--ease);
+}
+.steps li[data-state="waiting"],
+.steps li[data-state="skipped"] {
+  opacity: 0.62;
+}
+.steps li[data-state="running"] {
+  color: var(--tungsten);
+  transform: translateX(0.5rem);
+}
+.steps li[data-state="failed"] {
+  color: #f7ab93;
+}
+.steps li[data-state="undone"] span:first-child {
+  text-decoration: line-through;
+}
+.note {
+  flex: none;
+  color: var(--light);
+}
+.steps li[data-state="failed"] .note,
+.steps li[data-state="undone"] .note {
+  color: #f7ab93;
+}
+
+.after table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.after caption {
+  padding-bottom: 0.5rem;
+  text-align: left;
+  color: var(--light);
+}
+.after th,
+.after td {
+  padding: 0.45rem 0;
+  text-align: right;
+  font-weight: 400;
+}
+.after th:first-child {
+  text-align: left;
+}
+.after thead {
+  color: var(--muted);
+}
+.after tbody td:last-child {
+  font-weight: 700;
+}
+.message {
+  min-height: 6.5em;
+  margin-top: 1rem;
+}
+@media (max-width: 1100px) {
+  .figure {
+    grid-template-columns: 1fr 1fr;
+  }
+  .after {
+    grid-column: 1 / -1;
+  }
+  .message {
+    min-height: 3.5em;
+  }
+}
+@media (max-width: 700px) {
+  .figure {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,29 @@
+.title {
+  --w: 118;
+  font-family: var(--font-display), sans-serif;
+  font-variation-settings: "wdth" var(--w);
+  font-weight: 420;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+.large {
+  font-size: clamp(2.25rem, 7.4vw, 7.5rem);
+}
+.medium {
+  font-size: clamp(2rem, 5.2vw, 5rem);
+}
+.line {
+  display: block;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .title {
+    --w: 96;
+  }
+  .large {
+    font-size: 10.4vw;
+  }
+  .medium {
+    font-size: 9.6vw;
+  }
+}

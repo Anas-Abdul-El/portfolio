@@ -1,0 +1,13 @@
+.section {
+  padding: 30vh var(--gutter) 45vh;
+}
+.text {
+  margin: clamp(3rem, 12vh, 8rem) 0 0 auto;
+  max-width: var(--measure);
+  display: grid;
+  gap: 1.5rem;
+}
+.lead {
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  line-height: 1.4;
+}

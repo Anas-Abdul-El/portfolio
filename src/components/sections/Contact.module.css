@@ -1,0 +1,39 @@
+.section {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16vh var(--gutter) 2rem;
+  color: var(--ink);
+}
+.text {
+  margin-top: 1.75rem;
+  max-width: 32rem;
+  font-size: 1.1875rem;
+}
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+  margin-top: clamp(3rem, 12vh, 7rem);
+}
+.footer a,
+.footer span {
+  padding: 0.5rem 0;
+}
+.footer a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 560px) {
+  .footer a:last-child {
+    margin-left: 0;
+  }
+}

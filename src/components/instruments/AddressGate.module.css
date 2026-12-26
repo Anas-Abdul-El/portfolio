@@ -1,0 +1,81 @@
+.figure {
+  display: grid;
+}
+.label {
+  color: var(--muted);
+}
+.input {
+  width: 100%;
+  padding: 0.4rem 0 0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--light);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-code), monospace;
+  font-size: clamp(1.375rem, 3vw, 2.375rem);
+}
+.input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 var(--light);
+}
+.gate {
+  width: 100%;
+  margin: 1.5rem 0 1rem;
+  fill: none;
+  stroke: var(--light);
+}
+.gate circle {
+  opacity: 0.55;
+}
+.shutter {
+  fill: var(--light);
+  stroke: none;
+  opacity: 0;
+  transform-origin: 300px 85px;
+  transform: scale(0.2);
+  transition: opacity 250ms, transform 450ms var(--ease);
+}
+.before,
+.after {
+  stroke: var(--tungsten);
+  stroke-width: 3;
+}
+.after {
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  transition: stroke-dashoffset 600ms var(--ease);
+}
+.gate[data-verdict="allowed"] .after {
+  stroke-dashoffset: 0;
+}
+.gate[data-verdict="blocked"] .shutter {
+  opacity: 0.9;
+  transform: none;
+}
+.gate[data-verdict="invalid"] .before {
+  opacity: 0.25;
+}
+.result {
+  min-height: 3.2em;
+  font-size: 1.125rem;
+}
+.examples button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  width: 100%;
+  padding: 0.65rem 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--light) 25%, transparent);
+  background: none;
+  text-align: left;
+  transition: color 200ms;
+}
+.examples button:hover,
+.examples button[aria-pressed="true"] {
+  color: var(--light);
+}
+.examples code {
+  overflow-wrap: anywhere;
+}
