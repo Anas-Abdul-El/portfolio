@@ -32,3 +32,19 @@ Strata explains architecture well but reads like an infographic. Plate is beauti
 - Light always comes from ahead of the camera.
 - No skill bars, badges, card grids, decorative labels or glow.
 - With reduced motion the camera holds still and each chapter gets a fixed frame.
+
+## Living infrastructure
+
+The hall is a machine. Each part shows an idea from the project beside it.
+
+| Where | What it is |
+|---|---|
+| The slab | One enormous server, with services in the fog wired to it |
+| The hall | Racks, with cable runs overhead and lines in the floor |
+| AcadPath | A browser window streaming into a window inside it |
+| AcadPath v2 | A series of gates. Some requests pass, some end there |
+| Bookstore API | Database columns, with a B-tree hanging between them |
+| Multi-Vendor Order API | One order splitting into several |
+| Contact | More services on the horizon, already connected |
+
+Lines are thin, right-angled and mostly still, like a system diagram. Only the packets are bright, and they use the same amber as the light in the slab. No code rain, no circuit boards, no neon.
