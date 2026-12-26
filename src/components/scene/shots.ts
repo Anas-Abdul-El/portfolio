@@ -1,0 +1,93 @@
+import { HALL } from "./shader.ts";
+
+type Pair = readonly [from: number, to: number];
+export type Rgb = readonly [number, number, number];
+
+/** One stretch of the camera move. Pairs run from the start of a section to its end. */
+export interface Shot {
+  z: Pair;
+  x: Pair;
+  y: number;
+  yaw: number;
+  pitch: number;
+  /** Lens shift: frames the subject off-centre without tilting the verticals. */
+  shift: Pair;
+  zoom: number;
+  exposure: number;
+  figure: Pair;
+  light: Pair;
+  grade: Rgb;
+  /** Which text color the header needs over this shot. */
+  tone: "light" | "dark";
+}
+
+const STONE: Rgb = [0.1, 0.13, 0.15];
+const PETROL: Rgb = [0.05, 0.17, 0.2];
+const OXBLOOD: Rgb = [0.24, 0.06, 0.06];
+const MOSS: Rgb = [0.11, 0.14, 0.04];
+const INDIGO: Rgb = [0.09, 0.09, 0.26];
+
+const inside = (from: number, to: number, grade: Rgb, rest: Partial<Shot> = {}): Shot => ({
+  z: [from, to],
+  x: [0, 0],
+  y: 2,
+  yaw: 0,
+  pitch: 0,
+  shift: [0, 0.35],
+  zoom: 1.25,
+  exposure: 1,
+  figure: [from + 14, to + 14],
+  light: [from + 36, to + 36],
+  grade,
+  tone: "dark",
+  ...rest,
+});
+
+const READING = 0.42;
+
+export const SHOTS = {
+  hero: inside(-46, -40, STONE, {
+    y: 2.2, shift: [-0.62, 0.3], zoom: 1.55, figure: [-19, -15], light: [7, 7], tone: "light",
+  }),
+  threshold: inside(-30, 4, STONE, { shift: [0, 0.35], zoom: 1.4, figure: [-8, 18], light: [8, 36] }),
+  approach: inside(8, 22, STONE, { exposure: 0.62 }),
+  acadpath: inside(29, 35, PETROL, { x: [-2.6, -2.2], y: 1.2, yaw: 0.16, shift: [0.1, 0.4], zoom: 1.2 }),
+  acadpathBody: inside(38, 44, PETROL, { exposure: READING }),
+  v2: inside(46, 53, OXBLOOD, { y: 3, shift: [0, 0.2], zoom: 1.3 }),
+  v2Body: inside(56, 70, OXBLOOD, { y: 3, exposure: READING }),
+  bookstore: inside(77, 82, MOSS, { x: [2.5, 2.2], y: 5.2, yaw: -0.2, pitch: -0.05, shift: [0, 0], zoom: 1.2 }),
+  bookstoreBody: inside(86, 94, MOSS, { exposure: READING }),
+  vendor: inside(96, 102, INDIGO, { y: 1.6, shift: [0, 0.4], zoom: 1.1 }),
+  vendorBody: inside(106, 116, INDIGO, { exposure: READING }),
+  stack: inside(120, 128, STONE, { exposure: 0.4, light: [160, 172] }),
+  interests: inside(132, 142, STONE, { exposure: 0.6, light: [176, 182] }),
+  exit: inside(146, HALL + 3, STONE, { figure: [160, 178], light: [190, 260], zoom: 1.3 }),
+  contact: inside(HALL + 6, HALL + 10, STONE, {
+    shift: [-0.45, 0.3], zoom: 1.5, figure: [180, 188], light: [330, 330], tone: "light",
+  }),
+} satisfies Record<string, Shot>;
+
+export type ShotName = keyof typeof SHOTS;
+
+/** A shot sampled at one moment. */
+export interface Frame {
+  z: number; x: number; y: number; yaw: number; pitch: number;
+  shiftX: number; shiftY: number; zoom: number; exposure: number;
+  figure: number; light: number; r: number; g: number; b: number;
+}
+
+export function sample(shot: Shot, t: number): Frame {
+  const at = ([a, b]: Pair) => a + (b - a) * t;
+  return {
+    z: at(shot.z), x: at(shot.x), y: shot.y, yaw: shot.yaw, pitch: shot.pitch,
+    shiftX: shot.shift[0], shiftY: shot.shift[1], zoom: shot.zoom, exposure: shot.exposure,
+    figure: at(shot.figure), light: at(shot.light),
+    r: shot.grade[0], g: shot.grade[1], b: shot.grade[2],
+  };
+}
+
+export function mixFrames(a: Frame, b: Frame, t: number): Frame {
+  const out = { ...a };
+  for (const key of Object.keys(out) as (keyof Frame)[]) out[key] = a[key] + (b[key] - a[key]) * t;
+  return out;
+}
