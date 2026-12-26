@@ -3,9 +3,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 16vh var(--gutter) 2rem;
-  color: var(--ink);
-  background: linear-gradient(transparent 45%, rgb(171 181 177 / 0.7) 80%);
+  padding: 16vh var(--gutter) calc(1.5rem + var(--bar));
+  background: linear-gradient(transparent 45%, rgb(11 16 32 / 0.7) 80%);
 }
 .text {
   margin-top: 1.75rem;
@@ -35,7 +34,7 @@
 }
 @media (max-aspect-ratio: 1) {
   .section {
-    background: linear-gradient(transparent 22%, rgb(171 181 177 / 0.82) 45%);
+    background: linear-gradient(transparent 22%, rgb(11 16 32 / 0.82) 45%);
   }
 }
 @media (max-width: 560px) {

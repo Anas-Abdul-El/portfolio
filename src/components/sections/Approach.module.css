@@ -9,7 +9,7 @@
 }
 @media (max-width: 900px) {
   .section {
-    background: linear-gradient(transparent, rgb(18 23 26 / 0.72) 12rem calc(100% - 12rem), transparent);
+    background: linear-gradient(transparent, rgb(11 16 32 / 0.72) 12rem calc(100% - 12rem), transparent);
   }
 }
 .lead {

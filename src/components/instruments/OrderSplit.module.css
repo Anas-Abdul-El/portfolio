@@ -6,8 +6,8 @@
 }
 .total {
   font-family: var(--font-display), sans-serif;
-  font-variation-settings: "wdth" 130;
-  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-variation-settings: "wdth" 112;
+  font-size: clamp(3rem, 7vw, 6rem);
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;

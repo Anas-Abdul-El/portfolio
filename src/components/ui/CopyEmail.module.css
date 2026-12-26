@@ -6,6 +6,6 @@
   transition: background-color 200ms, color 200ms;
 }
 .copy:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--base);
 }

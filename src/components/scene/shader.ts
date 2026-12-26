@@ -31,8 +31,8 @@ uniform vec3 uGrade;
 const float HALL = ${HALL}.0;
 const float SLIT = 0.62;
 const float CELL = 9.0;
-const vec3 FOG_LOW = vec3(0.60, 0.645, 0.625);
-const vec3 FOG_HIGH = vec3(0.335, 0.385, 0.385);
+const vec3 FOG_LOW = vec3(0.07, 0.135, 0.32);
+const vec3 FOG_HIGH = vec3(0.014, 0.03, 0.095);
 const vec3 TUNGSTEN = vec3(1.0, 0.70, 0.38);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
@@ -251,8 +251,52 @@ void main() {
   rd.xz = mat2(cy, -sy, sy, cy) * rd.xz;
 
   vec3 col = trace(uCam, rd);
+  col *= 1.25;
   col = col * (1.0 + col * 0.12) / (1.0 + col * 0.62);
   col = pow(max(col, 0.0), vec3(1.0 / 2.2));
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * 0.022;
+  outColor = vec4(col, 1.0);
+}`;
+
+/** Shows the hall through a page of code: text is bright where the scene is bright. */
+export const COMPOSITE = `#version 300 es
+precision highp float;
+out vec4 outColor;
+uniform vec2 uRes;
+uniform sampler2D uScene;
+uniform sampler2D uFrom;
+uniform sampler2D uTo;
+uniform float uSwap;      // 0 = all uFrom, 1 = all uTo
+uniform float uScroll;    // device pixels
+uniform float uQuiet;     // 1 = keep the code away from the page text
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+
+vec3 page(sampler2D code, vec2 px) {
+  vec2 size = vec2(textureSize(code, 0));
+  float column = floor(px.x / size.x);
+  float y = px.y + uScroll + floor(column * size.y * 0.37);
+  return texelFetch(code, ivec2(mod(vec2(px.x, y), size)), 0).rgb;
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec3 scene = texture(uScene, gl_FragCoord.xy / uRes).rgb;
+  float light = dot(scene, vec3(0.35, 0.45, 0.2));
+
+  // Files swap one character cell at a time.
+  float cell = hash(floor(px / vec2(14.0, 28.0)));
+  vec3 code = cell < uSwap ? page(uTo, px) : page(uFrom, px);
+  float ink = max(code.r, max(code.g, code.b));
+
+  // Page text sits on the left, or at the bottom on narrow screens.
+  vec2 at = px / uRes;
+  float clear = uRes.x > uRes.y ? smoothstep(0.48, 0.7, at.x) : 1.0 - smoothstep(0.36, 0.5, at.y);
+  float strength = mix(1.0, 0.07 + 0.93 * clear, uQuiet);
+
+  vec3 hue = scene / max(max(scene.r, max(scene.g, scene.b)), 0.04);
+  vec3 text = mix(code, hue * ink, 0.35);
+  float glow = light * light * 1.5 + light * 1.15;
+  vec3 col = scene * (0.5 + 0.55 * light) + text * (0.03 + glow) * strength;
   outColor = vec4(col, 1.0);
 }`;

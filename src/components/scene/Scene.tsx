@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { fileFor, files, type FileName } from "@/content/code";
+import { drawCodePage, FONT } from "./code-page.ts";
 import { createRenderer, type HallRenderer } from "./renderer.ts";
 import { mixFrames, sample, SHOTS, type Frame, type ShotName } from "./shots.ts";
+import { StatusBar } from "./StatusBar.tsx";
 import styles from "./Scene.module.css";
 
 interface Key {
@@ -10,6 +13,7 @@ interface Key {
 }
 
 const INTRO_MS = 2800;
+const SWAP_MS = 900;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /** Turns every [data-shot] section into camera keys, in document pixels. */
@@ -44,6 +48,7 @@ function locate(keys: Key[], center: number): { frame: Frame; name: ShotName } {
 export function Scene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [still, setStill] = useState<ShotName | null>(null);
+  const [visible, setVisible] = useState<ShotName>("hero");
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -59,17 +64,36 @@ export function Scene() {
     let raf = 0;
     let last = 0;
     let born = 0;
-    let scale = small ? 0.8 : 0.72;
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    let scale = (small ? 0.8 : 0.72) / dpr;
+    const pages = new Map<FileName, HTMLCanvasElement>();
+    let from: FileName = "refreshToken";
+    let to: FileName = "refreshToken";
+    let swappedAt = -SWAP_MS;
     let slow = 0;
     let dirty = true;
 
     const resize = () => {
       renderer?.resize(
-        Math.max(1, Math.round(window.innerWidth * scale)),
-        Math.max(1, Math.round(window.innerHeight * scale)),
+        Math.round(window.innerWidth * dpr),
+        Math.round(window.innerHeight * dpr),
+        scale,
       );
       dirty = true;
     };
+
+    const pageOf = (file: FileName) => {
+      let page = pages.get(file);
+      if (!page) pages.set(file, (page = drawCodePage(files[file].text, dpr)));
+      return page;
+    };
+    const codeState = (swap: number) => ({
+      from: pageOf(from),
+      to: pageOf(to),
+      swap,
+      // The file scrolls slower than the page, so it reads as something behind it.
+      scroll: window.scrollY * dpr * 0.3,
+    });
 
     const fallBack = () => {
       useStills = true;
@@ -82,7 +106,7 @@ export function Scene() {
       slow = dt > 27 && dt < 400 ? slow + 1 : Math.max(0, slow - 1);
       if (slow < 14) return;
       slow = 0;
-      if (scale > 0.36) {
+      if (scale * dpr > 0.36) {
         scale *= 0.78;
         resize();
       } else if (dt > 90) fallBack();
@@ -97,13 +121,19 @@ export function Scene() {
       if (name !== shot) {
         shot = name;
         dirty = true;
+        setVisible(name);
+        if (fileFor[name] !== to) {
+          from = to;
+          to = fileFor[name];
+          swappedAt = now;
+        }
         // Until the shader is ready, stills keep light text readable. The hero starts in plain fog.
         if (useStills || (!renderer && name !== "hero")) setStill(name);
       }
       if (useStills || !renderer) return;
 
       if (reduced.matches) {
-        if (dirty) renderer.draw(sample(SHOTS[shot], 0.4), 3, 1);
+        if (dirty) renderer.draw(sample(SHOTS[shot], 0.4), 3, 1, { ...codeState(1), scroll: 0 });
         dirty = false;
         return;
       }
@@ -117,9 +147,10 @@ export function Scene() {
 
       const intro = easeOut(Math.min((now - born) / INTRO_MS, 1));
       // Fog and water drift only while the scene is the subject, not behind text.
-      const alive = intro < 1 || SHOTS[shot].exposure >= 0.95;
+      const swap = Math.min((now - swappedAt) / SWAP_MS, 1);
+      const alive = intro < 1 || swap < 1 || SHOTS[shot].exposure >= 0.95;
       if (moving || alive || dirty) {
-        renderer.draw(current, now / 1000, intro);
+        renderer.draw(current, now / 1000, intro, codeState(swap));
         dirty = false;
         if (intro === 1) watchSpeed(dt);
         request();
@@ -132,6 +163,10 @@ export function Scene() {
     const wake = () => {
       last = 0;
       dirty = true;
+      request();
+    };
+    const onScroll = () => {
+      if (!reduced.matches) dirty = true;
       request();
     };
     const relayout = () => {
@@ -147,14 +182,16 @@ export function Scene() {
 
     const layout = new ResizeObserver(relayout);
     layout.observe(document.body);
-    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", relayout);
     document.addEventListener("visibilitychange", wake);
     reduced.addEventListener("change", wake);
     canvas.addEventListener("webglcontextlost", onLost);
     request();
 
-    void createRenderer(canvas).then((created) => {
+    // The code is drawn once per file, so its font has to be there first.
+    const font = document.fonts.load(`700 12px ${FONT}`).catch(() => []);
+    void Promise.all([createRenderer(canvas), font]).then(([created]) => {
       if (disposed) return created?.dispose();
       if (!created) return fallBack();
       renderer = created;
@@ -168,7 +205,7 @@ export function Scene() {
       disposed = true;
       cancelAnimationFrame(raf);
       layout.disconnect();
-      window.removeEventListener("scroll", request);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", relayout);
       document.removeEventListener("visibilitychange", wake);
       reduced.removeEventListener("change", wake);
@@ -178,6 +215,7 @@ export function Scene() {
   }, []);
 
   return (
+    <>
     <div className={styles.scene} aria-hidden="true">
       {still && (
         // Decorative, already sized and compressed.
@@ -185,5 +223,7 @@ export function Scene() {
       )}
       <canvas ref={canvasRef} className={styles.canvas} />
     </div>
+    <StatusBar shot={visible} />
+    </>
   );
 }

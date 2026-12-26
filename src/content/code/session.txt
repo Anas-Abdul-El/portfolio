@@ -1,0 +1,49 @@
+const attachPage = async (session: Session, page: Page) => {
+  if (session.cdp) await session.cdp.detach().catch(() => {});
+  session.page = page;
+  session.lastFrame = null;
+  watchPage(session, page);
+  scheduleDetection(session);
+
+  const cdp = await page.context().newCDPSession(page);
+  session.cdp = cdp;
+  cdp.on("Page.screencastFrame", ({ data, sessionId }) => {
+    if (session.cdp !== cdp) return; // an old tab
+    session.lastFrame = data;
+    broadcast(session, { type: "frame", data });
+    void cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+  });
+  await cdp.send("Page.startScreencast", {
+    format: "jpeg",
+    quality: 70,
+    maxWidth: session.viewport.width,
+    maxHeight: session.viewport.height,
+  });
+};
+const runDetection = async (session: Session) => {
+  if (session.closed || session.detecting || session.page.isClosed()) return;
+  session.detecting = true;
+  try {
+    const previous = session.detection;
+    const result = await detectTranscript(session.page, { pdf: session.pdf?.name ?? null });
+    const changed =
+      !previous ||
+      result.onTranscript !== previous.onTranscript ||
+      result.score !== previous.score ||
+      result.url !== previous.url ||
+      result.loginForm !== previous.loginForm;
+    session.detection = result;
+
+    // On the transcript: capture it. Again when the score changes too, because
+    // portals often fill the table in after the page has loaded.
+    if (result.onTranscript && (changed || session.capture?.url !== result.url)) {
+      session.capture = await capture(session);
+      logger.info("Portal transcript captured", { length: session.capture.text.length });
+    }
+    if (changed) pushStatus(session);
+  } catch {
+    // The page was navigating or closed; the next run catches up.
+  } finally {
+    session.detecting = false;
+  }
+};

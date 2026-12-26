@@ -1,16 +1,16 @@
 .title {
-  --w: 118;
+  --w: 112;
   font-family: var(--font-display), sans-serif;
   font-variation-settings: "wdth" var(--w);
-  font-weight: 420;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
+  font-weight: 480;
+  letter-spacing: -0.06em;
+  line-height: 1.14;
 }
 .large {
-  font-size: clamp(2.25rem, 7.4vw, 7.5rem);
+  font-size: clamp(1.9rem, 5.4vw, 6rem);
 }
 .medium {
-  font-size: clamp(2rem, 5.2vw, 5rem);
+  font-size: clamp(1.75rem, 4vw, 4.25rem);
 }
 .line {
   display: block;
@@ -18,12 +18,12 @@
 }
 @media (max-width: 700px) {
   .title {
-    --w: 96;
+    --w: 84;
   }
   .large {
-    font-size: 10.4vw;
+    font-size: 8.7vw;
   }
   .medium {
-    font-size: 9.6vw;
+    font-size: 8.2vw;
   }
 }

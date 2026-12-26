@@ -1,0 +1,102 @@
+export const orderService = async (order: OrderBodyTypes) => {
+    return prisma.$transaction(
+        async (tx: Prisma.TransactionClient) => {
+            const { items } = order;
+
+            // 1. Fetch products inside the transaction.
+            const fetchedProducts = await productFetch(items, tx);
+
+            // 2. Index products by ID for quick lookups.
+            const productMap = new Map(fetchedProducts.map(product => [product.id, product]));
+
+            // 3. Validate every requested product exists, is active, and belongs to its store.
+            for (const item of items) {
+                const product = productMap.get(item.product_id);
+
+                if (!product) {
+                    throw new AppError(404, `Product with ID ${item.product_id} is not available`);
+                }
+
+                if (product.storeId !== item.store_id) {
+                    throw new AppError(400, `Product ${item.product_id} does not belong to store ${item.store_id}`);
+                }
+            }
+
+            // 4. Calculate the item subtotal (sum of price × quantity).
+            const itemTotal = items.reduce((total, item) => {
+                const product = productMap.get(item.product_id)!;
+
+                return total + Number(product.price) * item.quantity;
+            }, 0);
+
+            // 5. Count how many unique stores are involved.
+            const uniqueStoreIds = new Set(items.map(item => item.store_id));
+
+            const storeCount = uniqueStoreIds.size;
+
+            // 6. Fee model: base delivery + per extra store; fixed platform fee.
+            const deliveryFee = 25 + Math.max(0, storeCount - 1) * 10;
+
+            const platformFee = 5;
+
+            const totalPayable = itemTotal + deliveryFee + platformFee;
+
+            // 7. Create the aggregate MasterOrder record.
+            const masterOrder = await createMasterOrder(
+                {
+                    customer_name: order.customer_name,
+                    delivery_address: order.delivery_address,
+                    itemTotal: Number(itemTotal),
+                    deliveryFee: Number(deliveryFee),
+                    platformFee: Number(platformFee),
+                    totalPayable: Number(totalPayable),
+                },
+                tx,
+            );
+
+            // 8. Group requested items by store.
+            const itemsByStore = new Map<number, OrderBodyTypes["items"]>();
+
+            for (const item of items) {
+                const storeItems = itemsByStore.get(item.store_id);
+
+                if (storeItems) {
+                    storeItems.push(item);
+                } else {
+                    itemsByStore.set(item.store_id, [item]);
+                }
+            }
+
+            // 9. Create one SubOrder per store, with line items and a price snapshot.
+            for (const [storeId, storeItems] of itemsByStore) {
+                await tx.subOrder.create({
+                    data: {
+                        masterOrderId: masterOrder.id,
+                        storeId,
+
+                        items: {
+                            create: storeItems.map(item => {
+                                const product = productMap.get(item.product_id)!;
+
+                                return {
+                                    productId: product.id,
+                                    quantity: item.quantity,
+
+                                    // Snapshot the unit price at checkout time.
+                                    unitPrice: product.price,
+                                };
+                            }),
+                        },
+                    },
+                });
+            }
+
+            // 10. Return the created MasterOrder to the controller.
+            return masterOrder;
+        },
+        {
+            // Serialize the transaction to prevent concurrent order races.
+            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        },
+    );
+};

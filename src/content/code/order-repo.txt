@@ -1,0 +1,63 @@
+const createOrder = async (userId: string, address: string): Promise<CreateOrderResult> => {
+    return await prisma.$transaction(async tx => {
+        const cart = await tx.cart.findUnique({
+            where: { userId },
+            include: {
+                cartItems: {
+                    include: { book: true },
+                },
+            },
+        });
+
+        if (!cart) return { error: "cart_not_found" };
+
+        if (cart.cartItems.length === 0) return { error: "empty_cart" };
+
+        const outOfStock = cart.cartItems
+            .filter(cartItem => cartItem.quantity > cartItem.book.stockCount)
+            .map(cartItem => ({
+                bookId: cartItem.book.bookId,
+                title: cartItem.book.title,
+                stockCount: cartItem.book.stockCount,
+            }));
+
+        if (outOfStock.length > 0) return { error: "out_of_stock", outOfStock };
+
+        // The unit price of every line is the current price of the book, never
+        // the price that was cached in the cart item.
+        const quantity = cart.cartItems.reduce((total, cartItem) => total + cartItem.quantity, 0);
+        const price = cart.cartItems.reduce(
+            (total, cartItem) => total + cartItem.quantity * cartItem.book.price,
+            0,
+        );
+
+        const order = await tx.order.create({
+            data: { userId, address, quantity, price },
+        });
+
+        await tx.orderItem.createMany({
+            data: cart.cartItems.map(cartItem => ({
+                orderId: order.orderId,
+                bookId: cartItem.bookId,
+                quantity: cartItem.quantity,
+                price: cartItem.book.price,
+            })),
+        });
+
+        for (const cartItem of cart.cartItems) {
+            await tx.book.update({
+                where: { bookId: cartItem.bookId },
+                data: { stockCount: { decrement: cartItem.quantity } },
+            });
+        }
+
+        await tx.cartItem.deleteMany({ where: { cartId: cart.cartId } });
+
+        await tx.cart.update({
+            where: { cartId: cart.cartId },
+            data: { quantity: 0, price: 0 },
+        });
+
+        return { order };
+    });
+};

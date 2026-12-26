@@ -1,7 +1,7 @@
-.acadpath { --grade: #0a1d22; --light: #a5d6d6; }
-.v2 { --grade: #230f11; --light: #f0ae9f; }
-.bookstore { --grade: #161c0e; --light: #cdd69b; }
-.vendor { --grade: #131429; --light: #b7bcf2; }
+.acadpath { --grade: #0a1826; --light: #7fd4dc; }
+.v2 { --grade: #1c101f; --light: #ff9d8a; }
+.bookstore { --grade: #0d1a1c; --light: #bfd77f; }
+.vendor { --grade: #12102b; --light: #b5abff; }
 
 .open {
   min-height: 135svh;
@@ -9,12 +9,13 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 0 var(--gutter) 12vh;
-  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--grade) 72%, transparent));
+  background: linear-gradient(transparent 45%, color-mix(in srgb, var(--grade) 78%, transparent) 75%);
 }
 .name {
   margin-bottom: 0.75rem;
   color: var(--light);
-  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  font-family: var(--font-display), monospace;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
 }
 .summary {
   margin-top: 1.75rem;
@@ -30,8 +31,8 @@
   padding: 8vh var(--gutter) 18vh;
   background: linear-gradient(
     color-mix(in srgb, var(--grade) 72%, transparent),
-    color-mix(in srgb, var(--grade) 88%, transparent) 14rem,
-    color-mix(in srgb, var(--grade) 88%, transparent) calc(100% - 18rem),
+    color-mix(in srgb, var(--grade) 92%, transparent) 14rem,
+    color-mix(in srgb, var(--grade) 92%, transparent) calc(100% - 18rem),
     transparent
   );
 }
@@ -144,9 +145,9 @@
   font-family: var(--font-display), sans-serif;
   font-variation-settings: "wdth" 108;
   font-weight: 420;
-  font-size: clamp(1.625rem, 3.2vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.375rem, 2.4vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.05em;
 }
 .challenge p {
   margin-top: 1.25rem;

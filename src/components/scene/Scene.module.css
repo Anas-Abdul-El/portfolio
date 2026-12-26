@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#a3aeac, #b9c0bb 62%, #9aa3a0);
+  background: var(--base);
 }
 .canvas,
 .still {

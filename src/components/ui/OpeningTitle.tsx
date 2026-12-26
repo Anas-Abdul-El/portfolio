@@ -23,7 +23,7 @@ export function OpeningTitle({ lines, id, size = "large" }: Props) {
     () => {
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(ref.current, {
-          "--w": 50,
+          "--w": 75,
           ease: "power2.out",
           scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 45%", scrub: 0.4 },
         });

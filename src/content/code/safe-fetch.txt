@@ -1,0 +1,52 @@
+function parseAllowedUrl(
+  raw: string,
+  isAllowedAddress: (ip: string) => boolean,
+  allowAnyPort: boolean,
+): URL {
+  if (!URL.canParse(raw)) throw new BlockedUrlError('malformed URL');
+  const url = new URL(raw);
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new BlockedUrlError(`unsupported scheme ${url.protocol}`);
+  }
+  if (url.username || url.password) {
+    throw new BlockedUrlError('credentials in the URL');
+  }
+  // URL drops a port that equals the scheme's default, so any port left is non-default.
+  if (url.port !== '' && !allowAnyPort) {
+    throw new BlockedUrlError(`non-default port ${url.port}`);
+  }
+
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host) && !isAllowedAddress(host)) {
+    throw new BlockedUrlError(`address ${host} is not public`);
+  }
+  return url;
+}
+function guardedLookup(
+  isAllowedAddress: (ip: string) => boolean,
+): LookupFunction {
+  return (hostname, options, callback) => {
+    dnsLookup(
+      hostname,
+      { ...options, all: true },
+      (error, addresses: LookupAddress[]) => {
+        if (error) return callback(error, '', 0);
+
+        const blocked = addresses.find(
+          ({ address }) => !isAllowedAddress(address),
+        );
+        if (blocked || addresses.length === 0) {
+          return callback(
+            new BlockedUrlError(`${hostname} resolves to a non-public address`),
+            '',
+            0,
+          );
+        }
+        if (options.all) return callback(null, addresses);
+        const [first] = addresses;
+        return callback(null, first.address, first.family);
+      },
+    );
+  };
+}

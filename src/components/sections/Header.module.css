@@ -6,12 +6,16 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.1rem var(--gutter);
-  color: var(--ink);
+  font: 400 0.875rem/1.6 var(--font-display), monospace;
+  font-stretch: 85%;
   transition: transform 350ms var(--ease), background-color 200ms;
+}
+.header[data-state="top"] {
+  background: linear-gradient(rgb(11 16 32 / 0.9) 55%, transparent);
 }
 .header:not([data-state="top"]) {
   padding-block: 0.35rem;
-  background: var(--stone);
+  background: #131a2e;
   color: var(--paper);
 }
 .header[data-state="hidden"]:not(:focus-within) {

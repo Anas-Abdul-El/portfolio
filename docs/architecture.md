@@ -2,7 +2,7 @@
 
 - **React with Vite, no backend.** The site has no data to store and no form to receive. After the client build, `scripts/prerender.mjs` renders the page to HTML, so it is readable before JavaScript runs.
 - **Plain CSS with custom properties.** One global token file, one CSS module per component.
-- **Raw WebGL2 for the hall.** It is a single full-screen fragment shader, so Three.js would add weight without adding anything.
+- **Raw WebGL2 for the hall.** Two full-screen passes, the hall and then the code over it, so Three.js would add weight without adding anything.
 - **GSAP + ScrollTrigger** for headings. The camera follows native scroll position with its own smoothing.
 
 ```
